@@ -83,7 +83,7 @@ function Signup(){
                                 <button className="bg-blue-200 rounded shadow-2xl font-semibold border-2 text-center w-full py-2" onClick={handleClick}>Create Account</button>
                             </div>
                             <div className="mt-4 text-center">
-                                <Link to="/Login">Already have an account? Log in</Link>
+                                <Link to="/">Already have an account? Log in</Link>
                             </div>
                         </div>
                     </div>
