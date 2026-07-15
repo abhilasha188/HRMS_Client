@@ -1,7 +1,41 @@
 import React from 'react'
+//import { Outlet } from 'react-router-dom';
+import { useState, useEffect } from 'react'
+import axios from 'axios'
+
+let baseUrl =import.meta.env.VITE_BASE_URL;
+
 
 
 function Dashboard() {
+
+  let [empFormData, setEmpFormData] = useState([{}])
+
+useEffect(()=>{
+    axios.get(`${baseUrl}/get/employee`).then((res)=>{
+      let {success, message, data } = res.data;
+      if(success){
+        setEmpFormData(data);
+      }
+    }).catch((err)=>{
+      let {success, message } = err.response.data;
+      if (success === false ){
+        alert(message);
+      }
+    })
+  }, []);
+
+  let five_days_ago= new Date();
+  five_days_ago.setDate(five_days_ago.getDate() - 5);
+  console.log(five_days_ago);
+
+  let recent_employee=empFormData.filter((item)=>{
+    let emp_date=new Date(item.empJoiningDate);
+    return emp_date >= five_days_ago;
+  });
+
+  console.log("recent employees", recent_employee)
+
   return (
     <>
         <div>
@@ -25,7 +59,7 @@ function Dashboard() {
 
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { title: "Total Employees", value: "248" },
+              { title: "Total Employees", value: empFormData.length},
               { title: "Pending Leave", value: "12" },
               { title: "Attendance Today", value: "220" },
               { title: "Payroll Due", value: "3" },
@@ -49,16 +83,16 @@ function Dashboard() {
               <h3 className="text-lg font-semibold text-slate-900">
                 Recent Hires
               </h3>
+              
               <ul className="mt-4 space-y-3 text-sm text-slate-600">
-                <li className="rounded-2xl bg-slate-50 px-4 py-3">
-                  Riya Singh - HR Executive
+               {recent_employee.map((item)=>{
+                return<>
+                 <li className="rounded-2xl bg-slate-50 px-4 py-3">
+                  {item.empName}-{item.empDesig}
                 </li>
-                <li className="rounded-2xl bg-slate-50 px-4 py-3">
-                  Akash Patel - Software Engineer
-                </li>
-                <li className="rounded-2xl bg-slate-50 px-4 py-3">
-                  Neha Sharma - Finance Analyst
-                </li>
+                </>
+               })}
+                
               </ul>
             </div>
             <div className="rounded-3xl bg-white p-6 shadow-sm">

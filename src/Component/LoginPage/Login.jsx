@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
+let baseUrl = import.meta.env.VITE_BASE_URL;
 
 function Login(){
     let navigate= useNavigate();
@@ -15,12 +18,11 @@ function Login(){
         //spread operator is used to add data in the same object in key-value pair
         setLoginData({...loginData, [name]:value}); 
     };
-
-    let formError={};
-
+    
     let handleValidate=(loginData)=>{
-        if(!loginData.username){
-            formError.username="Username is Required";
+        let formError={};
+        if(!loginData.email){
+            formError.email="email is Required";
         }
         if(!loginData.password){
             formError.password="password is required";
@@ -29,17 +31,37 @@ function Login(){
             formError.confirmpassword="Confirm the password";
         }
         else{
-            console.log("Api Data", loginData);
-            navigate("/panel")
-        }
+            axios.post(`${baseUrl}/login`, loginData)
+            .then((res) =>{
+                let {success, message, token, email, role} = res.data;
+                if(role === "employee"){
+                    alert(message)
+                     localStorage.setItem("auth_token", token)
+                     navigate("/employee/panel", { state: email });
+                }
+                else{
+                alert(message);
+                localStorage.setItem("auth_token", token)
+                navigate("/panel");
+                }
+            }).catch((err)=>{
+                let{success, message} = err.response.data;
+                if(success === false){
+                    alert(message)
+                }
+                console.log(err.response.data);
+        })
+        console.log("Api Data", loginData);
+        }        
         setError(formError);
     };
+    
     
     let handleClick=()=>{
         handleValidate(loginData); 
     };
 
-    console.log(error.username)
+    console.log(error.email)
     console.log(error.password)
     console.log(error.confirmpassword)
     
@@ -53,13 +75,13 @@ function Login(){
                 <div className="card-body w-80 h-100 m-auto mt-8 ">
                     <div className="mb-4">
                         <div>
-                            <label className="font-bold text-base">Username😁</label>
+                            <label className="font-bold text-base">Email</label>
                         </div>
-                        <input className="w-full border border-black-500  h-8 rounded-md" type="Username" onChange={handleChange} name="username"/>
+                        <input className="w-full border border-black-500  h-8 rounded-md" type="email" onChange={handleChange} name="email"/>
                     </div>
                     <div className="mb-4"> 
                         <div>                   
-                            <label className="font-bold text-base">Password😁</label>
+                            <label className="font-bold text-base">Password</label>
                         </div>
                         <input className="w-full border border-black-500  h-8 rounded-md" type="password" onChange={handleChange} name="password"/>
                     </div>
@@ -70,9 +92,9 @@ function Login(){
                         <input className="w-full border border-black-500  h-8 rounded-md" type="password" onChange={handleChange} name="confirmpassword"/>
                     </div>
                     <div className="w-full text-center">
-                    <button class="bg-red-200 rounded shadow-2xl font-semibold border-2 text-center w-full " onClick={handleClick}>Submit👌</button>
+                    <button class="bg-red-200 rounded shadow-2xl font-semibold border-2 text-center w-full " onClick={handleClick}>Submit</button>
                     </div>
-                    <Link to = "/signup">Don't have an Account😒?</Link>
+                    <Link to = "/signup">Don't have an Account❓</Link>
                 </div>
                 </div>
             </div>

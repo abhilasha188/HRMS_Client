@@ -1,9 +1,13 @@
-import { Link } from "react-router-dom";
+import { Link,useNavigate } from "react-router-dom";
 import { useState } from "react";
+import axios from "axios";
+
+let baseUrl = import.meta.env.VITE_BASE_URL;
 
 function Signup(){
     let[signupData, setSignupData]= useState({})
     let[error, setError]= useState({})
+    let navigate = useNavigate()
 
     let handleChange =(e)=>{
         let{name, value} =e.target;
@@ -22,12 +26,29 @@ function Signup(){
         else if(!signupData.password){
             formError.password="Password is required";
         }
-        else if(!signupData.confirmpassword){
-            formError.confirmpassword="Confirm password is required";
+        else if(!signupData.confirmPassword){
+            formError.confirmPassword="Confirm password is required";
         }
         else{
+            //axios help to send the http requests to the server
+            axios.post(`${baseUrl}/signup`, signupData)
+            .then((res)=>{
+                let {success, message, token} = res.data
+                if(success){
+                    alert(message)
+                    localStorage.setItem("auth_token", token)
+                    navigate("/panel");
+                }
+                
+            }).catch((err)=>{
+                let{success, message} = err.response.data;
+                if(success === false){
+                    alert(message)
+                }
+                console.log(err.response.data);
+            })
             console.log("Api Data", signupData);
-        }
+        }        
         setError(formError);
     };
     
@@ -37,7 +58,7 @@ function Signup(){
     console.log(error.username);
     console.log(error.email);
     console.log(error.password);
-    console.log(error.confirmpassword);
+    console.log(error.confirmPassword);
 
     return(
         <>
